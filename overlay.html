@@ -1,37 +1,40 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Overlay Valorant</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:transparent;overflow:hidden;font-family:'Barlow Condensed',Arial Narrow,sans-serif;color:#ece8e1}
-#box{background:#0f1923;border:3px solid var(--a);display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px;gap:8px;transform-origin:0 0;overflow:hidden}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#name{font-size:34px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#name small{font-size:20px;opacity:.55;margin-left:4px}
-#session{font-size:30px;font-weight:800;white-space:nowrap}
-#w{color:#4ee6a8}#l{color:var(--a)}
-#icon{width:92px;height:92px}
-.grow{flex:1}
-#rank{font-size:40px;font-weight:800;line-height:1}
-#rr{font-size:26px;font-weight:700;margin-top:6px}
-#last{margin-left:10px}
-#bar{height:12px;background:#ffffff1c}
-#fill{height:100%;width:0;background:var(--a);transition:width .6s}
-.scale{display:flex;justify-content:space-between;font-size:16px;opacity:.55;margin-top:3px}
-.stats{display:flex;gap:10px}
-.stat{flex:1;background:#ffffff0d;padding:8px 12px;min-height:74px}
-.stat span{display:block;font-size:17px;opacity:.65}
-.stat b{font-size:32px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.stat img{width:34px;height:34px}
-#social{border-top:2px solid #ffffff22;padding-top:8px;text-align:center;font-size:28px;font-weight:700;white-space:nowrap;overflow:hidden}
-#social span{color:var(--a);margin-right:10px}
-#err{position:absolute;bottom:2px;right:6px;font-size:13px;color:#ffb4b4}
+i{font-style:normal}
+body{background:transparent;overflow:hidden;font-family:Archivo,'Arial Black',sans-serif;font-stretch:125%;text-transform:uppercase;color:#e9e9e9}
+#box{background:#161616;border:4px solid #d6d6d6;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:12px;transform-origin:0 0;overflow:hidden}
+#box::after,.grain::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:.8}
+#box{position:relative}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grow{flex:1;min-width:0}
+.card{border:2px solid #d6d6d6;border-radius:10px;padding:8px 12px}
+.light{background:#dedede;color:#121212}
+#name{font-size:22px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#name small{font-size:13px;opacity:.55;margin-left:4px}
+#session{font-size:20px;font-weight:900;white-space:nowrap}
+#icon{width:74px;height:74px;filter:grayscale(1) contrast(1.2)}
+#rank{font-size:21px;font-weight:900;white-space:nowrap}
+#rr{display:flex;justify-content:space-between;font-size:16px;font-weight:800;margin-bottom:6px}
+#bar{height:10px;background:#ffffff38;border-radius:9px;overflow:hidden}
+#fill{height:100%;width:0;background:#eee;transition:width .6s}
+.scale{display:flex;justify-content:space-between;font-size:10px;font-weight:700;opacity:.6;margin-top:3px}
+.stats{display:flex;gap:8px}
+.stat{flex:1;min-width:0;min-height:68px}
+.stat span{display:block;font-size:10px;font-weight:800;opacity:.7;margin-bottom:4px}
+.stat b{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:900;line-height:1.1}
+.stat b:not(:has(img)){font-size:26px}
+.stat img{width:28px;height:28px;filter:grayscale(1) contrast(1.2)}
+#social{display:flex;align-items:center;gap:12px;border:3px solid #d6d6d6;border-radius:12px;padding:5px;min-height:46px;font-size:19px;font-weight:900;letter-spacing:.08em;white-space:nowrap;overflow:hidden}
+#social span{background:#e4e4e4;color:#121212;border-radius:7px;padding:4px 10px;font-size:15px;letter-spacing:0}
+#err{position:absolute;bottom:2px;right:6px;z-index:2;font-size:11px;color:#fff}
 .fade{animation:f .4s}@keyframes f{from{opacity:0}}
 </style></head><body>
 <div id="box">
- <div class="row"><div id="name" class="grow">Chargement</div><div id="session"><span id="w">0W</span> - <span id="l">0L</span></div></div>
- <div class="row"><img id="icon" alt=""><div class="grow"><div id="rank">-</div><div id="rr"><span id="rrv">0 RR</span><span id="last"></span></div></div></div>
- <div><div id="bar"><div id="fill"></div></div><div class="scale"><i>0</i><i>50</i><i>100</i></div></div>
- <div class="stats"><div class="stat" id="s1"><span></span><b></b></div><div class="stat" id="s2"><span></span><b></b></div></div>
+ <div class="row card light"><div id="name" class="grow">Chargement</div><div id="session"><span id="w">0W</span> - <span id="l">0L</span></div></div>
+ <div class="row card"><img id="icon" alt=""><div class="grow"><div id="rank">-</div><div id="rr"><span id="rrv">0 RR</span><span id="last"></span></div><div id="bar"><div id="fill"></div></div><div class="scale"><i>0</i><i>50</i><i>100</i></div></div></div>
+ <div class="stats"><div class="stat card" id="s1"><span></span><b></b></div><div class="stat card" id="s2"><span></span><b></b></div></div>
  <div id="social"></div>
 </div><div id="err"></div>
 <script>
@@ -39,12 +42,13 @@ const p=new URLSearchParams(location.hash.slice(1));
 const g=(k,d='')=>p.get(k)||d;
 const $=id=>document.getElementById(id);
 const W=+g('w',420),H=+g('h',420),s=Math.min(W/400,H/400),box=$('box');
-document.documentElement.style.setProperty('--a',g('color','#ff4655'));
 Object.assign(box.style,{width:W/s+'px',height:H/s+'px',transform:`scale(${s})`});
 const icon=t=>`https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/${t}/largeicon.png`;
 const socials=[['Twitch',g('twitch')],['Twitter',g('twitter')],['TikTok',g('tiktok')]].filter(x=>x[1]);
 let season={kda:'-',peak:null},all={kda:'-',peak:null},tick=0;
 
+const FR=['Fer','Bronze','Argent','Or','Platine','Diamant','Ascendant','Immortel'];
+const rang=(id,n)=>id===27?'Radiant':id>=3&&id<27?FR[Math.floor((id-3)/3)]+' '+(id%3+1):n;
 function stat(id,label,value,tier){
   const el=$(id),b=el.querySelector('b');
   el.querySelector('span').textContent=label;
@@ -55,8 +59,8 @@ function stat(id,label,value,tier){
 }
 function rotate(){
   const a=tick%2===0;
-  if(a){stat('s1','Peak saison',season.peak?season.peak.name:'-',season.peak?.id);stat('s2','KDA saison',season.kda)}
-  else{stat('s1','Peak all time',all.peak?all.peak.name:'-',all.peak?.id);stat('s2','KDA all time',all.kda)}
+  if(a){stat('s1','Peak saison',season.peak?rang(season.peak.id,season.peak.name):'-',season.peak?.id);stat('s2','KDA saison',season.kda)}
+  else{stat('s1','Peak all time',all.peak?rang(all.peak.id,all.peak.name):'-',all.peak?.id);stat('s2','KDA all time',all.kda)}
   const so=$('social');so.textContent='';
   if(socials.length){const [n,v]=socials[tick%socials.length];const t=document.createElement('span');t.textContent=n;so.append(t,v)}
   tick++;
@@ -70,7 +74,7 @@ const kda=l=>{if(!l.length)return '-';let k=0,d=0,a=0;l.forEach(m=>{k+=m.k;d+=m.
 const dayStart=()=>{const n=new Date(),d=new Date(n);d.setHours(+g('reset','4'),0,0,0);if(d>n)d.setDate(d.getDate()-1);return d};
 
 async function refresh(){
-  const [name,tag]=g('riot').split('#'),reg=g('region','eu');
+  const [name,tag]=g('riot').split('#').map(x=>x.trim()),reg=g('region','eu');
   const who=encodeURIComponent(name)+'/'+encodeURIComponent(tag);
   try{
     const mmr=await api(`v3/mmr/${reg}/pc/${who}`);
@@ -89,9 +93,9 @@ async function refresh(){
     $('name').textContent=name;const sm=document.createElement('small');sm.textContent='#'+tag;$('name').append(sm);
     $('w').textContent=today.filter(m=>m.res>0).length+'W';
     $('l').textContent=today.filter(m=>m.res<0).length+'L';
-    $('icon').src=icon(id);$('rank').textContent=cur.tier.name;
+    $('icon').src=icon(id);$('rank').textContent=rang(id,cur.tier.name);
     $('rrv').textContent=cur.rr+' RR';
-    const c=cur.last_change;$('last').textContent=c?(c>0?'+':'')+c:'';$('last').style.color=c>0?'#4ee6a8':'var(--a)';
+    const c=cur.last_change;$('last').textContent=c?(c>0?'+':'')+c:'';
     $('fill').style.width=Math.min(cur.rr,100)+'%';
     const sid=list[0]?.season,inS=list.filter(m=>m.season===sid);
     const sea=(mmr.seasonal||[]).find(x=>x.season.short===sid);
@@ -103,9 +107,12 @@ async function refresh(){
     $('err').textContent='';
   }catch(e){$('err').textContent=e.message+', nouvel essai dans 60 s'}
 }
-if(g('key')&&g('riot').includes('#')){refresh().then(()=>{tick=0;rotate()});setInterval(refresh,60000)}
+if(g('key').trim()&&g('riot').includes('#')){refresh().then(()=>{tick=0;rotate()});setInterval(refresh,60000)}
 else{
-  $('name').textContent='Pseudo#EUW';$('w').textContent='3W';$('l').textContent='1L';$('icon').src=icon(21);$('rank').textContent='Ascendant 1';
+  $('name').textContent=g('riot')||'Pseudo#EUW';
+  $('err').textContent='DÉMO : '+(!g('riot').includes('#')?'pseudo sans #TAG':'clé API manquante');
+  $('err').style.cssText='font-size:18px;background:#7a1620;padding:2px 8px';
+  $('w').textContent='3W';$('l').textContent='1L';$('icon').src=icon(24);$('rank').textContent='Immortel 1';
   $('rrv').textContent='64 RR';$('last').textContent='+22';$('fill').style.width='64%';
   season={kda:'1.42',peak:{id:22,name:'Ascendant 2'}};all={kda:'1.31',peak:{id:24,name:'Immortal 1'}};
 }
