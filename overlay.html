@@ -1,0 +1,114 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Overlay Valorant</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:transparent;overflow:hidden;font-family:'Barlow Condensed',Arial Narrow,sans-serif;color:#ece8e1}
+#box{background:#0f1923;border:3px solid var(--a);display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px;gap:8px;transform-origin:0 0;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#name{font-size:34px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#name small{font-size:20px;opacity:.55;margin-left:4px}
+#session{font-size:30px;font-weight:800;white-space:nowrap}
+#w{color:#4ee6a8}#l{color:var(--a)}
+#icon{width:92px;height:92px}
+.grow{flex:1}
+#rank{font-size:40px;font-weight:800;line-height:1}
+#rr{font-size:26px;font-weight:700;margin-top:6px}
+#last{margin-left:10px}
+#bar{height:12px;background:#ffffff1c}
+#fill{height:100%;width:0;background:var(--a);transition:width .6s}
+.scale{display:flex;justify-content:space-between;font-size:16px;opacity:.55;margin-top:3px}
+.stats{display:flex;gap:10px}
+.stat{flex:1;background:#ffffff0d;padding:8px 12px;min-height:74px}
+.stat span{display:block;font-size:17px;opacity:.65}
+.stat b{font-size:32px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.stat img{width:34px;height:34px}
+#social{border-top:2px solid #ffffff22;padding-top:8px;text-align:center;font-size:28px;font-weight:700;white-space:nowrap;overflow:hidden}
+#social span{color:var(--a);margin-right:10px}
+#err{position:absolute;bottom:2px;right:6px;font-size:13px;color:#ffb4b4}
+.fade{animation:f .4s}@keyframes f{from{opacity:0}}
+</style></head><body>
+<div id="box">
+ <div class="row"><div id="name" class="grow">Chargement</div><div id="session"><span id="w">0W</span> - <span id="l">0L</span></div></div>
+ <div class="row"><img id="icon" alt=""><div class="grow"><div id="rank">-</div><div id="rr"><span id="rrv">0 RR</span><span id="last"></span></div></div></div>
+ <div><div id="bar"><div id="fill"></div></div><div class="scale"><i>0</i><i>50</i><i>100</i></div></div>
+ <div class="stats"><div class="stat" id="s1"><span></span><b></b></div><div class="stat" id="s2"><span></span><b></b></div></div>
+ <div id="social"></div>
+</div><div id="err"></div>
+<script>
+const p=new URLSearchParams(location.hash.slice(1));
+const g=(k,d='')=>p.get(k)||d;
+const $=id=>document.getElementById(id);
+const W=+g('w',420),H=+g('h',420),s=Math.min(W/400,H/400),box=$('box');
+document.documentElement.style.setProperty('--a',g('color','#ff4655'));
+Object.assign(box.style,{width:W/s+'px',height:H/s+'px',transform:`scale(${s})`});
+const icon=t=>`https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04/${t}/largeicon.png`;
+const socials=[['Twitch',g('twitch')],['Twitter',g('twitter')],['TikTok',g('tiktok')]].filter(x=>x[1]);
+let season={kda:'-',peak:null},all={kda:'-',peak:null},tick=0;
+
+function stat(id,label,value,tier){
+  const el=$(id),b=el.querySelector('b');
+  el.querySelector('span').textContent=label;
+  b.textContent='';
+  if(tier){const i=new Image();i.src=icon(tier);b.append(i)}
+  b.append(value);
+  el.classList.remove('fade');void el.offsetWidth;el.classList.add('fade');
+}
+function rotate(){
+  const a=tick%2===0;
+  if(a){stat('s1','KDA saison',season.kda);stat('s2','Peak all time',all.peak?all.peak.name:'-',all.peak?.id)}
+  else{stat('s1','Peak saison',season.peak?season.peak.name:'-',season.peak?.id);stat('s2','KDA all time',all.kda)}
+  const so=$('social');so.textContent='';
+  if(socials.length){const [n,v]=socials[tick%socials.length];const t=document.createElement('span');t.textContent=n;so.append(t,v)}
+  tick++;
+}
+async function api(path){
+  const r=await fetch('https://api.henrikdev.xyz/valorant/'+path,{headers:{Authorization:g('key')}});
+  if(!r.ok)throw new Error('API '+r.status);
+  return (await r.json()).data;
+}
+const kda=l=>{if(!l.length)return '-';let k=0,d=0,a=0;l.forEach(m=>{k+=m.k;d+=m.d;a+=m.a});return ((k+a)/Math.max(d,1)).toFixed(2)};
+const dayStart=()=>{const n=new Date(),d=new Date(n);d.setHours(+g('reset','4'),0,0,0);if(d>n)d.setDate(d.getDate()-1);return d};
+
+async function refresh(){
+  const [name,tag]=g('riot').split('#'),reg=g('region','eu');
+  const who=encodeURIComponent(name)+'/'+encodeURIComponent(tag);
+  try{
+    const mmr=await api(`v3/mmr/${reg}/pc/${who}`);
+    const recent=await api(`v4/matches/${reg}/pc/${who}?mode=competitive&size=10`);
+    const stored=await api(`v1/stored-matches/${reg}/${who}?mode=competitive`);
+    const map=new Map();
+    stored.forEach(m=>{const st=m.stats,mine=m.teams[st.team.toLowerCase()],other=m.teams[st.team.toLowerCase()==='red'?'blue':'red'];
+      map.set(m.meta.id,{date:new Date(m.meta.started_at),season:m.meta.season.short,tier:st.tier,k:st.kills,d:st.deaths,a:st.assists,res:Math.sign(mine-other)})});
+    recent.forEach(m=>{const me=m.players.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.tag.toLowerCase()===tag.toLowerCase());
+      if(!me||m.metadata.is_completed===false)return;
+      const t=m.teams.find(x=>x.team_id===me.team_id);
+      map.set(m.metadata.match_id,{date:new Date(m.metadata.started_at),season:m.metadata.season.short,tier:me.tier?.id,k:me.stats.kills,d:me.stats.deaths,a:me.stats.assists,res:Math.sign(t.rounds.won-t.rounds.lost)})});
+    const list=[...map.values()].sort((a,b)=>b.date-a.date);
+    const today=list.filter(m=>m.date>=dayStart());
+    const cur=mmr.current,id=cur.tier.id;
+    $('name').textContent=name;const sm=document.createElement('small');sm.textContent='#'+tag;$('name').append(sm);
+    $('w').textContent=today.filter(m=>m.res>0).length+'W';
+    $('l').textContent=today.filter(m=>m.res<0).length+'L';
+    $('icon').src=icon(id);$('rank').textContent=cur.tier.name;
+    $('rrv').textContent=cur.rr+' RR';
+    const c=cur.last_change;$('last').textContent=c?(c>0?'+':'')+c:'';$('last').style.color=c>0?'#4ee6a8':'var(--a)';
+    $('fill').style.width=Math.min(cur.rr,100)+'%';
+    const sid=list[0]?.season,inS=list.filter(m=>m.season===sid);
+    const sea=(mmr.seasonal||[]).find(x=>x.season.short===sid);
+    const names={};(mmr.seasonal||[]).forEach(x=>{if(x.end_tier)names[x.end_tier.id]=x.end_tier.name;(x.act_wins||[]).forEach(t=>names[t.id]=t.name)});
+    names[id]=cur.tier.name;if(mmr.peak)names[mmr.peak.tier.id]=mmr.peak.tier.name;
+    const top=Math.max(0,sea?.end_tier?.id||0,...inS.map(m=>m.tier||0),...(sea?.act_wins||[]).map(t=>t.id));
+    season={kda:kda(inS),peak:top>2?{id:top,name:names[top]||'Rang '+top}:null};
+    all={kda:kda(list),peak:mmr.peak?mmr.peak.tier:null};
+    $('err').textContent='';
+  }catch(e){$('err').textContent=e.message+', nouvel essai dans 60 s'}
+}
+if(g('key')&&g('riot').includes('#')){refresh().then(()=>{tick=0;rotate()});setInterval(refresh,60000)}
+else{
+  $('name').textContent='Pseudo#EUW';$('w').textContent='3W';$('l').textContent='1L';$('icon').src=icon(21);$('rank').textContent='Ascendant 1';
+  $('rrv').textContent='64 RR';$('last').textContent='+22';$('fill').style.width='64%';
+  season={kda:'1.42',peak:{id:22,name:'Ascendant 2'}};all={kda:'1.31',peak:{id:24,name:'Immortal 1'}};
+}
+rotate();setInterval(rotate,8000);
+addEventListener('hashchange',()=>location.reload());
+</script></body></html>

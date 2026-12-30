@@ -1,0 +1,43 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Réglages de l’overlay</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0f1923;color:#ece8e1;font:16px system-ui,sans-serif}
+main{display:flex;flex-wrap:wrap;gap:40px;max-width:980px;margin:auto;padding:24px}
+section{flex:1 1 320px}
+label{display:block;margin-bottom:12px}
+input,select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px;background:#1b2733;color:inherit;border:1px solid #ffffff30}
+button{padding:11px 18px;background:#ff4655;color:#0f1923;border:0;font-weight:700;cursor:pointer}
+iframe{border:0;max-width:100%}
+</style></head><body><main>
+<section><h1>Réglages de l’overlay</h1><form id="f">
+<label>Pseudo Valorant (Pseudo#TAG)<input name="riot" placeholder="Pseudo#EUW"></label>
+<label>Région<select name="region"><option>eu</option><option>na</option><option>ap</option><option>kr</option><option>latam</option><option>br</option></select></label>
+<label>Clé API HenrikDev<input name="key" type="password" autocomplete="off"></label>
+<label>Twitch<input name="twitch" placeholder="twitch.tv/…"></label>
+<label>Twitter<input name="twitter" placeholder="@…"></label>
+<label>TikTok<input name="tiktok" placeholder="@…"></label>
+<label>Largeur (px)<input name="w" type="number" value="420"></label>
+<label>Hauteur (px)<input name="h" type="number" value="420"></label>
+<label>Couleur<input name="color" type="color" value="#ff4655"></label>
+<label>Heure où la journée repart à 0W - 0L<input name="reset" type="number" min="0" max="23" value="4"></label>
+<button type="button" id="copy">Copier le lien pour OBS</button> <span id="ok" role="status"></span>
+</form></section>
+<section><h2>Aperçu</h2><iframe id="pv" title="Aperçu"></iframe></section>
+</main><script>
+const f=document.getElementById('f'),pv=document.getElementById('pv');
+try{const s=JSON.parse(localStorage.getItem('ov')||'{}');for(const k in s)if(f[k])f[k].value=s[k]}catch{}
+const data=()=>Object.fromEntries(new FormData(f));
+const online=/^(https?|file):$/.test(location.protocol);
+const link=()=>new URL('overlay.html',location.href).href+'#'+new URLSearchParams(data());
+let t;
+function update(){
+  if(!online){document.getElementById('ok').textContent='Aperçu et lien indisponibles ici : ouvre cette page depuis GitHub Pages.';document.getElementById('copy').disabled=true;pv.hidden=true;return}
+  try{localStorage.setItem('ov',JSON.stringify(data()))}catch{}
+  clearTimeout(t);t=setTimeout(()=>{pv.width=f.w.value;pv.height=f.h.value;pv.src=link()},700);
+}
+f.addEventListener('input',update);f.addEventListener('submit',e=>e.preventDefault());update();
+document.getElementById('copy').onclick=async()=>{
+  const ok=document.getElementById('ok');
+  try{await navigator.clipboard.writeText(link());ok.textContent='Lien copié'}catch{ok.textContent=link()}
+};
+</script></body></html>
