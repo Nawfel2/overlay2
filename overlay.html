@@ -55,8 +55,8 @@ function stat(id,label,value,tier){
 }
 function rotate(){
   const a=tick%2===0;
-  if(a){stat('s1','KDA saison',season.kda);stat('s2','Peak all time',all.peak?all.peak.name:'-',all.peak?.id)}
-  else{stat('s1','Peak saison',season.peak?season.peak.name:'-',season.peak?.id);stat('s2','KDA all time',all.kda)}
+  if(a){stat('s1','Peak saison',season.peak?season.peak.name:'-',season.peak?.id);stat('s2','KDA saison',season.kda)}
+  else{stat('s1','Peak all time',all.peak?all.peak.name:'-',all.peak?.id);stat('s2','KDA all time',all.kda)}
   const so=$('social');so.textContent='';
   if(socials.length){const [n,v]=socials[tick%socials.length];const t=document.createElement('span');t.textContent=n;so.append(t,v)}
   tick++;
